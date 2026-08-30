@@ -24,9 +24,11 @@ resource "azurerm_function_app_flex_consumption" "fn" {
     type = "SystemAssigned"
   }
 
-  app_settings = {
-    "STORAGE_ACCOUNT_CATALOGO" = azurerm_storage_account.catalogo.name
-  }
+    app_settings = {
+    "STORAGE_ACCOUNT_CATALOGO"          = azurerm_storage_account.catalogo.name
+    "APPLICATIONINSIGHTS_CONNECTION_STRING" = azurerm_application_insights.fn.connection_string
+    }
+
 
   tags = local.tags
 }
@@ -37,4 +39,26 @@ resource "azurerm_role_assignment" "fn_blob_reader" {
   scope                = azurerm_storage_account.catalogo.id
   role_definition_name = "Storage Blob Data Reader"
   principal_id         = azurerm_function_app_flex_consumption.fn.identity[0].principal_id
+}
+
+resource "azurerm_log_analytics_workspace" "logs" {
+  name                = "log-qc-${random_string.sufixo.result}"
+  location            = azurerm_resource_group.rg.location
+  resource_group_name = azurerm_resource_group.rg.name
+
+  sku               = "PerGB2018"
+  retention_in_days = 30
+
+  tags = local.tags
+}
+
+resource "azurerm_application_insights" "fn" {
+  name                = "appi-qc-${random_string.sufixo.result}"
+  location            = azurerm_resource_group.rg.location
+  resource_group_name = azurerm_resource_group.rg.name
+  application_type    = "web"
+
+  workspace_id = azurerm_log_analytics_workspace.logs.id
+
+  tags = local.tags
 }

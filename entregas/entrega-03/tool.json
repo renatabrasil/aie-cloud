@@ -1,0 +1,26 @@
+{
+  "name": "calcular_frete",
+  "description": "Calcula o valor do frete entre um CEP de origem e um CEP de destino com base no peso do produto.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "cep_origem": {
+        "type": "string",
+        "description": "CEP de origem da entrega."
+      },
+      "cep_destino": {
+        "type": "string",
+        "description": "CEP de destino da entrega."
+      },
+      "peso_kg": {
+        "type": "number",
+        "description": "Peso do produto em quilogramas."
+      }
+    },
+    "required": [
+      "cep_origem",
+      "cep_destino",
+      "peso_kg"
+    ]
+  }
+}
